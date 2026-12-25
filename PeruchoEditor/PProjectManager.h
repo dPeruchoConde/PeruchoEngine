@@ -1,5 +1,9 @@
 #pragma once
 
+#include <string>
+
+using namespace std;
+
 class PProjectManager
 {
 public:
@@ -10,6 +14,8 @@ public:
 	PProjectManager& operator=(const PProjectManager&) = delete;
 
 	bool RebuildGame();
+
+	string AddEntity(string entityName);
 
 private:
 	PProjectManager() = default;

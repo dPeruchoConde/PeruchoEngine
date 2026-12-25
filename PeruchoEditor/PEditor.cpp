@@ -323,7 +323,8 @@ void PEditor::DrawViewport() {
     if (ImGui::Button("Build game")) {
         BuildingGame = true;
         PProjectManager::GetInstance().RebuildGame();
-        ImGui::OpenPopup("Building game");
+        BuildingGame = false;
+        //ImGui::OpenPopup("Building game");
     }
 
     ImGui::SameLine();
@@ -394,10 +395,7 @@ void PEditor::DrawViewport() {
     ImGui::SameLine();
 
     if (ImGui::Button("+ Create Entity") && !BuildingGame) {
-        PSceneManager::GetInstance().SaveScene("temp");
-        PEngine::GetInstance().PauseGame(false);
-        PEngine::GetInstance().StartGame();
-        Simulating = true;
+        ImGui::OpenPopup("Create entity");
     }
 
     ImGui::Separator();
@@ -479,36 +477,82 @@ void PEditor::DrawViewport() {
     static char sceneName[128] = "NewScene";
 
     // Popup de para guardar scenas
-    if (ImGui::BeginPopup("Create scene") && !BuildingGame)
+    if (ImGui::BeginPopup("Create scene"))
     {
-        ImGui::Text("New scene");
-        ImGui::Separator();
-
-        // Nombre de la escena
-        ImGui::InputText("Scene Name", sceneName, IM_ARRAYSIZE(sceneName));
-
-        if (ImGui::Button("Save"))
+        if (!BuildingGame) 
         {
-            if (sceneName[0] != '\0')
+            ImGui::Text("New scene");
+            ImGui::Separator();
+
+            // Nombre de la escena
+            ImGui::InputText("Scene Name", sceneName, IM_ARRAYSIZE(sceneName));
+
+            if (ImGui::Button("Save"))
             {
-                vector<string> existingScenes = PSceneManager::GetInstance().GetAllSceneNames();
-                if (find(existingScenes.begin(), existingScenes.end(), sceneName) != existingScenes.end() ||
-                    sceneName == "temp") {
-                    ImGui::TextColored(ImVec4(1.0f, 0.3f, 0.3f, 1.0f), "The scene name is invalid");
+                if (sceneName[0] != '\0')
+                {
+                    vector<string> existingScenes = PSceneManager::GetInstance().GetAllSceneNames();
+                    if (find(existingScenes.begin(), existingScenes.end(), sceneName) != existingScenes.end() ||
+                        sceneName == "temp") {
+                        ImGui::TextColored(ImVec4(1.0f, 0.3f, 0.3f, 1.0f), "The scene name is invalid");
+                    }
+                    else {
+                        PSceneManager::GetInstance().SaveScene(sceneName);
+                        CurrentScene = sceneName;
+                        ImGui::CloseCurrentPopup();
+                    }
                 }
-                else {
-                    PSceneManager::GetInstance().SaveScene(sceneName);
-                    CurrentScene = sceneName;
-                    ImGui::CloseCurrentPopup();
-                }
+            }
+
+            ImGui::SameLine();
+
+            if (ImGui::Button("Cancel"))
+            {
+                ImGui::CloseCurrentPopup();
             }
         }
 
-        ImGui::SameLine();
+        ImGui::EndPopup();
+    }
 
-        if (ImGui::Button("Cancel"))
+    static char newEntityName[128] = "";
+
+    // Popup de para crear entidades
+    if (ImGui::BeginPopup("Create entity"))
+    {
+        if (!BuildingGame)
         {
-            ImGui::CloseCurrentPopup();
+            ImGui::Text("New entity");
+            ImGui::Separator();
+
+            // Nombre de la escena
+            ImGui::InputText("Entity Name", newEntityName, IM_ARRAYSIZE(newEntityName));
+
+            static string entityCreationError = "";
+
+            if (ImGui::Button("Create"))
+            {
+                entityCreationError = PProjectManager::GetInstance().AddEntity(newEntityName);
+
+                if (entityCreationError == "")
+                {
+                    BuildingGame = true;
+                    PProjectManager::GetInstance().RebuildGame();
+                    BuildingGame = false;
+                    //ImGui::OpenPopup("Building game");
+                }
+            }
+            if (entityCreationError != "")
+            {
+                ImGui::TextColored(ImVec4(1.0f, 0.3f, 0.3f, 1.0f), entityCreationError.c_str());
+            }
+
+            ImGui::SameLine();
+
+            if (ImGui::Button("Cancel"))
+            {
+                ImGui::CloseCurrentPopup();
+            }
         }
 
         ImGui::EndPopup();

@@ -2,7 +2,7 @@
 
 #include "Entity.h"
 #include "PRegistry.h"
-#include "PGameExport.h"
+#include "../PGameExport.h"
 
 class PGAME_API {{CLASS_NAME}} : public Entity
 {
