@@ -25,11 +25,14 @@ bool PProjectManager::RebuildGame() {
 
 	//Compilo la dll
 	if (!PGameBuilder::BuildGame()) {
+		PLoader::GetInstance().LoadModule("PGame.dll");
+		PSceneManager::GetInstance().LoadScene("temp");
 		return false;
 	}
 
 	//Recargo la dll y la escena
 	if (!PLoader::GetInstance().LoadModule("PGame.dll")) {
+		PSceneManager::GetInstance().LoadScene("temp");
 		return false;
 	}
 
@@ -39,14 +42,12 @@ bool PProjectManager::RebuildGame() {
 }
 
 string PProjectManager::AddEntity(string entityName) {
-	string hEntityText = "<!--Entities.h-->";
-	string cppEntityText = "<!--Entities.cpp-->";
 	string replaceEntityText = "{{CLASS_NAME}}";
 	string hDirectoryPath = string(SOLUTION_DIR) + "PGame/Entities/" + entityName + ".h";
 	string cppDirectoryPath = string(SOLUTION_DIR) + "PGame/Entities/" + entityName + ".cpp";
 	string hTemplatePath = string(SOLUTION_DIR) + "PeruchoEditor/Entity.h.template";
 	string cppTemplatePath = string(SOLUTION_DIR) + "PeruchoEditor/Entity.cpp.template";
-	string vcxprojPath = string(SOLUTION_DIR) + "PGame/PGame.vcxproj";
+	string pGamePath = string(SOLUTION_DIR) + "PGame/PGame.vcxproj";
 
 	std::ifstream hFile(hTemplatePath);
 	if (!hFile) {
@@ -92,5 +93,85 @@ string PProjectManager::AddEntity(string entityName) {
 		return "Error en la creación de ficheros";
 	}
 
+	if (!AddEntityToProjectFiles(entityName)) {
+		return "Error al registrar la entidad en el proyecto";
+	}
+
 	return "";
+}
+
+bool PProjectManager::AddEntityToProjectFiles(const string& entityName)
+{
+	string projectPath = string(SOLUTION_DIR) + "PGame/PGame.vcxproj";
+	string filtersPath = string(SOLUTION_DIR) + "PGame/PGame.vcxproj.filters";
+	string header = "Entities\\" + entityName + ".h";
+	string source = "Entities\\" + entityName + ".cpp";
+
+	if (!AddProjectFile(projectPath, "ClInclude", header))
+	{
+		return false;
+	}
+	if (!AddProjectFile(projectPath, "ClCompile", source))
+	{
+		return false;
+	}
+
+	if (!AddProjectFile(filtersPath, "ClInclude", header, "Header Files"))
+	{
+		return false;
+	}
+	if (!AddProjectFile(filtersPath, "ClCompile", source, "Source Files")) 
+	{
+		return false;
+	}
+
+	return true;
+}
+
+bool PProjectManager::AddProjectFile(const string& projectPath, const string& tag, const string& entity, const string& filter)
+{
+	std::ifstream projectile(projectPath);
+	if (!projectile)
+	{
+		return false;
+	}
+
+	string projectContent((std::istreambuf_iterator<char>(projectile)), std::istreambuf_iterator<char>());
+	projectile.close();
+	if (projectContent.find(tag + " Include=\"" + entity + "\"") != string::npos)
+	{
+		return true;
+	}
+
+	size_t itemPos = projectContent.find("<" + tag + " Include=");
+	if (itemPos == string::npos)
+	{
+		return false;
+	}
+
+	size_t groupEnd = projectContent.find("</ItemGroup>", itemPos);
+	if (groupEnd == string::npos)
+	{
+		return false;
+	}
+
+	string entityContent = "";
+	if (!filter.empty())
+	{
+		entityContent += "\t\t<" + tag + " Include=\"" + entity + "\">\n \t\t\t<Filter>" + filter + "</Filter>\n \t\t</" + tag + ">\n";
+	}
+	else {
+		entityContent += "\t\t<" + tag + " Include=\"" + entity + "\" />\n";
+	}
+	projectContent.insert(groupEnd, entityContent);
+
+	std::ofstream output(projectPath, std::ios::trunc);
+	if (!output)
+	{
+		return false;
+	}
+
+	output << projectContent;
+
+	return output.good();
 }

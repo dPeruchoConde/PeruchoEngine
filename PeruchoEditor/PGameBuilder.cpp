@@ -51,11 +51,13 @@ bool PGameBuilder::BuildGame() {
     char buffer[4096];
     DWORD bytesRead = 0;
 
+    string buildOutput;
     while (ReadFile(readPipe, buffer, sizeof(buffer), &bytesRead, nullptr)
         && bytesRead > 0)
     {
-        
+        buildOutput.append(buffer, bytesRead);
     }
+    OutputDebugStringA(buildOutput.c_str());
 
 	WaitForSingleObject(processInfo.hProcess, INFINITE);
 

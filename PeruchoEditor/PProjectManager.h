@@ -20,4 +20,7 @@ public:
 private:
 	PProjectManager() = default;
 	~PProjectManager() = default;
+
+	bool AddEntityToProjectFiles(const string& entityName);
+	bool AddProjectFile(const string& projectPath, const string& tag, const string& entity, const string& filter = "");
 };

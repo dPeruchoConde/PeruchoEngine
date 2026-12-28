@@ -15,46 +15,22 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Entities\**\*.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="PGameExport.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Entities\**\*.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Entities\**\*.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Entities\**\*.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Entities\RedNPC.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Entities\Test.h">
+    <ClInclude Include="Entities\GameCamera.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-  </ItemGroup>
+</ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Entities\**\*.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Entities\**\*.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Entities\**\*.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Entities\**\*.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Entities\RedNPC.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Entities\Test.cpp">
+    <ClCompile Include="Entities\GameCamera.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-  </ItemGroup>
+</ItemGroup>
 </Project>
