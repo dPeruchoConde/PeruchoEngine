@@ -8,6 +8,7 @@
 #include "EditorCamera.h"
 #include "PCamera.h"
 #include "PProjectManager.h"
+#include <thread>
 
 PEditor& PEditor::GetInstance()
 {
@@ -322,9 +323,9 @@ void PEditor::DrawViewport() {
     // Compilar juego
     if (ImGui::Button("Build game")) {
         BuildingGame = true;
-        PProjectManager::GetInstance().RebuildGame();
-        BuildingGame = false;
-        //ImGui::OpenPopup("Building game");
+        thread t([]() { PProjectManager::GetInstance().RebuildGame(); });
+        t.detach();
+        ImGui::OpenPopup("Building game");
     }
 
     ImGui::SameLine();
@@ -538,8 +539,7 @@ void PEditor::DrawViewport() {
                 {
                     BuildingGame = true;
                     PProjectManager::GetInstance().RebuildGame();
-                    BuildingGame = false;
-                    //ImGui::OpenPopup("Building game");
+                    ImGui::OpenPopup("Building game");
                 }
             }
             if (entityCreationError != "")
@@ -570,4 +570,8 @@ void PEditor::CloseEditor() {
     rlImGuiShutdown();
 
     PSceneManager::GetInstance().DeleteScene("temp");
+}
+
+void PEditor::BuildEnded() {
+    BuildingGame = false;
 }

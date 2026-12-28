@@ -17,6 +17,8 @@ public:
 
     void CloseEditor();
 
+    void BuildEnded();
+
     bool MovingViewPort = false;
 
 private:

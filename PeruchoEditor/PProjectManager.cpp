@@ -4,6 +4,7 @@
 #include "PEngine.h"
 #include "PRegistry.h"
 #include "PGameBuilder.h"
+#include "PEditor.h"
 #include <fstream>
 #include <filesystem>
 
@@ -27,16 +28,20 @@ bool PProjectManager::RebuildGame() {
 	if (!PGameBuilder::BuildGame()) {
 		PLoader::GetInstance().LoadModule("PGame.dll");
 		PSceneManager::GetInstance().LoadScene("temp");
+		PEditor::GetInstance().BuildEnded();
 		return false;
 	}
 
 	//Recargo la dll y la escena
 	if (!PLoader::GetInstance().LoadModule("PGame.dll")) {
 		PSceneManager::GetInstance().LoadScene("temp");
+		PEditor::GetInstance().BuildEnded();
 		return false;
 	}
 
 	PSceneManager::GetInstance().LoadScene("temp");
+
+	PEditor::GetInstance().BuildEnded();
 
 	return true;
 }
