@@ -322,10 +322,7 @@ void PEditor::DrawViewport() {
 
     // Compilar juego
     if (ImGui::Button("Build game")) {
-        BuildingGame = true;
-        thread t([]() { PProjectManager::GetInstance().RebuildGame(); });
-        t.detach();
-        ImGui::OpenPopup("Building game");
+        StartBuild();
     }
 
     ImGui::SameLine();
@@ -407,23 +404,80 @@ void PEditor::DrawViewport() {
 
     rlImGuiImageRenderTexture(&ViewportTexture);
 
-    // Popup para cuando no hay escenas
-    if (ImGui::BeginPopup("No scenes"))
+    DrawPopUps();
+
+    ImGui::End();
+}
+
+void PEditor::CloseEditor() {
+    SelectedEntity = nullptr;
+    PRegistry::GetInstance().ClearRegistry();
+    PEngine::GetInstance().ClearEntities();
+
+    UnloadRenderTexture(ViewportTexture);
+    rlImGuiShutdown();
+
+    PSceneManager::GetInstance().DeleteScene("temp");
+}
+
+void PEditor::BuildEnded() {
+    BuildingGame = false;
+}
+
+void PEditor::StartBuild() {
+    BuildLog.clear();
+    ImGui::OpenPopup("Build Window");
+    BuildingGame = true;
+    thread t([]() { PProjectManager::GetInstance().RebuildGame(); });
+    t.detach();
+}
+
+void PEditor::SceneCreationPopUp() {
+    static char sceneName[128] = "NewScene";
+
+    // Popup de para guardar scenas
+    if (ImGui::BeginPopup("Create scene"))
     {
-        ImGui::Text("No scenes");
-        ImGui::Separator();
-
-        ImGui::TextColored(ImVec4(1.0f, 0.3f, 0.3f, 1.0f), "There are no scenes to load");
-
-        if (ImGui::Button("Accept"))
+        if (!BuildingGame)
         {
-            ImGui::CloseCurrentPopup();
+            ImGui::Text("New scene");
+            ImGui::Separator();
+
+            // Nombre de la escena
+            ImGui::InputText("Scene Name", sceneName, IM_ARRAYSIZE(sceneName));
+
+            if (ImGui::Button("Save"))
+            {
+                if (sceneName[0] != '\0')
+                {
+                    vector<string> existingScenes = PSceneManager::GetInstance().GetAllSceneNames();
+                    if (find(existingScenes.begin(), existingScenes.end(), sceneName) != existingScenes.end() ||
+                        sceneName == "temp") {
+                        ImGui::TextColored(ImVec4(1.0f, 0.3f, 0.3f, 1.0f), "The scene name is invalid");
+                    }
+                    else {
+                        PSceneManager::GetInstance().SaveScene(sceneName);
+                        CurrentScene = sceneName;
+                        ImGui::CloseCurrentPopup();
+                    }
+                }
+            }
+
+            ImGui::SameLine();
+
+            if (ImGui::Button("Cancel"))
+            {
+                ImGui::CloseCurrentPopup();
+            }
         }
 
         ImGui::EndPopup();
     }
+}
 
+void PEditor::SceneSelectionPopUp() {
     static string selectedScene = "";
+    const vector<string> sceneNames = PSceneManager::GetInstance().GetAllSceneNames();
 
     // Popup de para seleccionar escenas
     if (ImGui::BeginPopup("Select scene"))
@@ -474,48 +528,27 @@ void PEditor::DrawViewport() {
 
         ImGui::EndPopup();
     }
+}
 
-    static char sceneName[128] = "NewScene";
-
-    // Popup de para guardar scenas
-    if (ImGui::BeginPopup("Create scene"))
+void PEditor::NoScenesPopUp() {
+    // Popup para cuando no hay escenas
+    if (ImGui::BeginPopup("No scenes"))
     {
-        if (!BuildingGame) 
+        ImGui::Text("No scenes");
+        ImGui::Separator();
+
+        ImGui::TextColored(ImVec4(1.0f, 0.3f, 0.3f, 1.0f), "There are no scenes to load");
+
+        if (ImGui::Button("Accept"))
         {
-            ImGui::Text("New scene");
-            ImGui::Separator();
-
-            // Nombre de la escena
-            ImGui::InputText("Scene Name", sceneName, IM_ARRAYSIZE(sceneName));
-
-            if (ImGui::Button("Save"))
-            {
-                if (sceneName[0] != '\0')
-                {
-                    vector<string> existingScenes = PSceneManager::GetInstance().GetAllSceneNames();
-                    if (find(existingScenes.begin(), existingScenes.end(), sceneName) != existingScenes.end() ||
-                        sceneName == "temp") {
-                        ImGui::TextColored(ImVec4(1.0f, 0.3f, 0.3f, 1.0f), "The scene name is invalid");
-                    }
-                    else {
-                        PSceneManager::GetInstance().SaveScene(sceneName);
-                        CurrentScene = sceneName;
-                        ImGui::CloseCurrentPopup();
-                    }
-                }
-            }
-
-            ImGui::SameLine();
-
-            if (ImGui::Button("Cancel"))
-            {
-                ImGui::CloseCurrentPopup();
-            }
+            ImGui::CloseCurrentPopup();
         }
 
         ImGui::EndPopup();
     }
+}
 
+void PEditor::EntityCreationPopUp() {
     static char newEntityName[128] = "";
 
     // Popup de para crear entidades
@@ -537,9 +570,7 @@ void PEditor::DrawViewport() {
 
                 if (entityCreationError == "")
                 {
-                    BuildingGame = true;
-                    PProjectManager::GetInstance().RebuildGame();
-                    ImGui::OpenPopup("Building game");
+                    StartBuild();
                 }
             }
             if (entityCreationError != "")
@@ -557,21 +588,58 @@ void PEditor::DrawViewport() {
 
         ImGui::EndPopup();
     }
-
-    ImGui::End();
 }
 
-void PEditor::CloseEditor() {
-    SelectedEntity = nullptr;
-    PRegistry::GetInstance().ClearRegistry();
-    PEngine::GetInstance().ClearEntities();
+void PEditor::BuildingGamePopUp() {
+    ImGui::SetNextWindowSize(ImVec2(600, 400), ImGuiCond_Always);
 
-    UnloadRenderTexture(ViewportTexture);
-    rlImGuiShutdown();
+    if (ImGui::BeginPopup("Build Window"))
+    {
+        ImGui::Text("Compilation process:");
 
-    PSceneManager::GetInstance().DeleteScene("temp");
+        ImGui::Separator();
+
+        ImGui::BeginChild("BuildLogChild", ImVec2(0, 300), ImGuiChildFlags_Borders, ImGuiWindowFlags_HorizontalScrollbar);
+
+        BuildLogMutex.lock();
+        vector<string> logCopy = BuildLog;
+        BuildLogMutex.unlock();
+
+        // Se actualiza el texto en base al log
+        for (const std::string& message : logCopy)
+        {
+            ImGui::TextUnformatted(message.c_str());
+        }
+
+        // Scroll automático al final
+        if (ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 10.0f)
+        {
+            ImGui::SetScrollHereY(1.0f);
+        }
+
+        ImGui::EndChild();
+
+        ImGui::Separator();
+
+        if (ImGui::Button("Close"))
+        {
+            ImGui::CloseCurrentPopup();
+        }
+
+        ImGui::EndPopup();
+    }
 }
 
-void PEditor::BuildEnded() {
-    BuildingGame = false;
+void PEditor::DrawPopUps() {
+    SceneCreationPopUp();
+    SceneSelectionPopUp();
+    NoScenesPopUp();
+    EntityCreationPopUp();
+    BuildingGamePopUp();
+}
+
+void PEditor::UpdateBuildLog(string newLog) {
+    BuildLogMutex.lock();
+    BuildLog.push_back(newLog);
+    BuildLogMutex.unlock();
 }

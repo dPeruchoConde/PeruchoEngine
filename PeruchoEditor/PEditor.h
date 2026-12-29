@@ -1,6 +1,17 @@
 #pragma once
 
+#include <vector>
+#include <string>
+#include <mutex>
+
 #include "Entity.h"
+
+using namespace std;
+
+//class Entity;
+//
+//struct RenderTexture;
+//using RenderTexture2D = RenderTexture;
 
 class PEditor
 {
@@ -19,6 +30,8 @@ public:
 
     void BuildEnded();
 
+    void UpdateBuildLog(string newLog);
+
     bool MovingViewPort = false;
 
 private:
@@ -32,6 +45,15 @@ private:
     void DrawInspector();
     void DrawViewport();
     void RenderViewPort();
+    void DrawPopUps();
+
+    void SceneCreationPopUp();
+    void SceneSelectionPopUp();
+    void NoScenesPopUp();
+    void EntityCreationPopUp();
+    void BuildingGamePopUp();
+
+    void StartBuild();
 
     bool firstFrame = true;
 
@@ -47,5 +69,8 @@ private:
     Entity* MainEditorCamera = nullptr;
 
     string CurrentScene = "";
+
+    vector<string> BuildLog;
+    mutex BuildLogMutex;
 };
 

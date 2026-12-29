@@ -1,9 +1,13 @@
 #include "PGameBuilder.h"
-#include <Windows.h>
 #include <fstream>
+#include "PEditor.h"
 
+// Cabeceras para evitar conflictos con el raylib
 #define WIN32_LEAN_AND_MEAN
+#define NOGDI
+#define NOUSER
 #define NOMINMAX
+#include <windows.h>
 
 using namespace std;
 
@@ -51,13 +55,14 @@ bool PGameBuilder::BuildGame() {
     char buffer[4096];
     DWORD bytesRead = 0;
 
-    string buildOutput;
+    string buildOutput = "";
     while (ReadFile(readPipe, buffer, sizeof(buffer), &bytesRead, nullptr)
         && bytesRead > 0)
     {
+        buildOutput = "";
         buildOutput.append(buffer, bytesRead);
+        PEditor::GetInstance().UpdateBuildLog(buildOutput);
     }
-    OutputDebugStringA(buildOutput.c_str());
 
 	WaitForSingleObject(processInfo.hProcess, INFINITE);
 
