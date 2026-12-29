@@ -10,8 +10,7 @@
 #include "PProjectManager.h"
 #include <thread>
 
-PEditor& PEditor::GetInstance()
-{
+PEditor& PEditor::GetInstance() {
     static PEditor Instance;
     return Instance;
 }
@@ -34,35 +33,17 @@ void PEditor::SetUpDocking() {
 
     ImGui::DockBuilderRemoveNode(dockspace_id);
 
-    ImGui::DockBuilderAddNode(
-        dockspace_id,
-        ImGuiDockNodeFlags_DockSpace
-    );
+    ImGui::DockBuilderAddNode(dockspace_id, ImGuiDockNodeFlags_DockSpace);
 
-    ImGui::DockBuilderSetNodeSize(
-        dockspace_id,
-        ImGui::GetMainViewport()->WorkSize
-    );
+    ImGui::DockBuilderSetNodeSize(dockspace_id, ImGui::GetMainViewport()->WorkSize);
 
     ImGuiID left;
     ImGuiID right;
     ImGuiID center;
 
-    ImGui::DockBuilderSplitNode(
-        dockspace_id,
-        ImGuiDir_Left,
-        0.20f,
-        &left,
-        &center
-    );
+    ImGui::DockBuilderSplitNode(dockspace_id, ImGuiDir_Left, 0.20f, &left, &center);
 
-    ImGui::DockBuilderSplitNode(
-        center,
-        ImGuiDir_Right,
-        0.25f,
-        &right,
-        &center
-    );
+    ImGui::DockBuilderSplitNode(center, ImGuiDir_Right, 0.25f, &right, &center);
 
     ImGui::DockBuilderDockWindow("Entities", left);
     ImGui::DockBuilderDockWindow("Components", right);
@@ -104,14 +85,8 @@ void PEditor::DrawEditorDocks() {
     ImGui::SetNextWindowSize(viewport->WorkSize);
     ImGui::SetNextWindowViewport(viewport->ID);
 
-    ImGuiWindowFlags flags =
-        ImGuiWindowFlags_NoTitleBar |
-        ImGuiWindowFlags_NoCollapse |
-        ImGuiWindowFlags_NoResize |
-        ImGuiWindowFlags_NoMove |
-        ImGuiWindowFlags_NoBringToFrontOnFocus |
-        ImGuiWindowFlags_NoNavFocus |
-        ImGuiWindowFlags_NoDocking;
+    ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+        ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus | ImGuiWindowFlags_NoDocking;
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
@@ -122,12 +97,7 @@ void PEditor::DrawEditorDocks() {
 
     ImGuiID dockspace_id = ImGui::GetID("PDockSpace");
 
-    ImGui::DockSpace(
-        dockspace_id,
-        ImVec2(0, 0),
-        ImGuiDockNodeFlags_None
-        //ImGuiDockNodeFlags_PassthruCentralNode
-    );
+    ImGui::DockSpace(dockspace_id, ImVec2(0, 0), ImGuiDockNodeFlags_None);
 
     if (firstFrame)
     {
@@ -179,13 +149,12 @@ void PEditor::DrawEntitiesPanel()
 
         if (types.empty())
         {
-            ImGui::TextWrapped(
-                "There are no registered entities you need to create one first"
-            );
+            ImGui::TextWrapped("There are no registered entities you need to create one first");
         }
         else
         {
-            if (find(types.begin(), types.end(), selectedType) == types.end()) {
+            if (find(types.begin(), types.end(), selectedType) == types.end()) 
+            {
                 selectedType = types.front();
             }
 
@@ -214,8 +183,7 @@ void PEditor::DrawEntitiesPanel()
 
             if (ImGui::Button("Add"))
             {
-                if (entityName[0] != '\0' &&
-                    !selectedType.empty())
+                if (entityName[0] != '\0' && !selectedType.empty())
                 {
                     Entity* newEntity = engine.AddRegisteredEntity(selectedType, entityName);
 
@@ -284,27 +252,11 @@ void PEditor::DrawInspector()
         ImGui::Text("%s", SelectedEntity->Name.c_str());
         Transform& t = SelectedEntity->GetEntityTransform();
 
-        if (ImGui::CollapsingHeader(
-            "Transform",
-            ImGuiTreeNodeFlags_DefaultOpen))
+        if (ImGui::CollapsingHeader("Transform", ImGuiTreeNodeFlags_DefaultOpen))
         {
-            ImGui::DragFloat3(
-                "Position",
-                &t.translation.x,
-                0.1f
-            );
-
-            ImGui::DragFloat3(
-                "Rotation",
-                &t.rotation.x,
-                0.1f
-            );
-
-            ImGui::DragFloat3(
-                "Scale",
-                &t.scale.x,
-                0.1f
-            );
+            ImGui::DragFloat3("Position", &t.translation.x, 0.1f);
+            ImGui::DragFloat3("Rotation", &t.rotation.x, 0.1f);
+            ImGui::DragFloat3("Scale", &t.scale.x, 0.1f);
         }
 
         for (auto& component : SelectedEntity->GetComponents())
@@ -330,11 +282,14 @@ void PEditor::DrawViewport() {
     ImGui::SameLine();
 
     // Simular
-    if (ImGui::Button("Save scene") && !BuildingGame) {
-        if (CurrentScene != "") {
+    if (ImGui::Button("Save scene") && !BuildingGame) 
+    {
+        if (CurrentScene != "") 
+        {
             PSceneManager::GetInstance().SaveScene("temp");
         }
-        else {
+        else 
+        {
             ImGui::OpenPopup("Create scene");
         }
     }
@@ -343,8 +298,10 @@ void PEditor::DrawViewport() {
 
     const vector<string> sceneNames = PSceneManager::GetInstance().GetAllSceneNames();
     // Cargar escena
-    if (ImGui::Button("Load scene") && !BuildingGame) {
-        if (sceneNames.size() <= 0) {
+    if (ImGui::Button("Load scene") && !BuildingGame) 
+    {
+        if (sceneNames.size() <= 0) 
+        {
             ImGui::OpenPopup("No scenes");        
         }
         else {
@@ -357,8 +314,10 @@ void PEditor::DrawViewport() {
     ImGui::SameLine();
 
     // Simular
-    if (Simulating == false) {
-        if (ImGui::Button("-> Simulate") && !BuildingGame) {
+    if (Simulating == false) 
+    {
+        if (ImGui::Button("-> Simulate") && !BuildingGame) 
+        {
             PSceneManager::GetInstance().SaveScene("temp");
             PEngine::GetInstance().PauseGame(false);
             PEngine::GetInstance().StartGame();
@@ -366,21 +325,24 @@ void PEditor::DrawViewport() {
         }
     }
     else {
-        if (ImGui::Button("-> Continue")) {
+        if (ImGui::Button("-> Continue")) 
+        {
             PEngine::GetInstance().PauseGame(false);
         }
 
         ImGui::SameLine();
 
         // Pausar simulación
-        if (ImGui::Button("|| Pause")) {
+        if (ImGui::Button("|| Pause")) 
+        {
             PEngine::GetInstance().PauseGame(true);
         }
 
         ImGui::SameLine();
 
         // Detener simulación
-        if (ImGui::Button("[] Stop")) {
+        if (ImGui::Button("[] Stop")) 
+        {
             SelectedEntity = nullptr;
             PSceneManager::GetInstance().LoadScene("temp");
             PEngine::GetInstance().PauseGame(true);
@@ -392,7 +354,8 @@ void PEditor::DrawViewport() {
     ImGui::SeparatorEx(ImGuiSeparatorFlags_Vertical);
     ImGui::SameLine();
 
-    if (ImGui::Button("+ Create Entity") && !BuildingGame) {
+    if (ImGui::Button("+ Create Entity") && !BuildingGame) 
+    {
         ImGui::OpenPopup("Create entity");
     }
 
@@ -426,7 +389,7 @@ void PEditor::BuildEnded() {
 
 void PEditor::StartBuild() {
     BuildLog.clear();
-    ImGui::OpenPopup("Build Window");
+    ShowBuildWindow = true;
     BuildingGame = true;
     thread t([]() { PProjectManager::GetInstance().RebuildGame(); });
     t.detach();
@@ -571,6 +534,7 @@ void PEditor::EntityCreationPopUp() {
                 if (entityCreationError == "")
                 {
                     StartBuild();
+                    ImGui::CloseCurrentPopup();
                 }
             }
             if (entityCreationError != "")
@@ -591,9 +555,15 @@ void PEditor::EntityCreationPopUp() {
 }
 
 void PEditor::BuildingGamePopUp() {
-    ImGui::SetNextWindowSize(ImVec2(600, 400), ImGuiCond_Always);
+    if (!ShowBuildWindow)
+    {
+        return;
+    }
 
-    if (ImGui::BeginPopup("Build Window"))
+    ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5, 0.5));
+    ImGui::SetNextWindowSize(ImVec2(600, 400), ImGuiCond_Appearing);
+
+    if (ImGui::Begin("Build Window", &ShowBuildWindow))
     {
         ImGui::Text("Compilation process:");
 
@@ -618,16 +588,8 @@ void PEditor::BuildingGamePopUp() {
         }
 
         ImGui::EndChild();
-
-        ImGui::Separator();
-
-        if (ImGui::Button("Close"))
-        {
-            ImGui::CloseCurrentPopup();
-        }
-
-        ImGui::EndPopup();
     }
+    ImGui::End();
 }
 
 void PEditor::DrawPopUps() {

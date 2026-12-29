@@ -8,7 +8,8 @@
 
 int main() 
 {
-    if (!PLoader::GetInstance().LoadModule("PGame.dll")) {
+    if (!PLoader::GetInstance().LoadModule("PGame.dll")) 
+    {
         return -1;
     }
 

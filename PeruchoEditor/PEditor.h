@@ -72,5 +72,7 @@ private:
 
     vector<string> BuildLog;
     mutex BuildLogMutex;
+
+    bool ShowBuildWindow = false;
 };
 

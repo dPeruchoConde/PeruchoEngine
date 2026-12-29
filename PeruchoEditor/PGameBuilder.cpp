@@ -13,7 +13,8 @@ using namespace std;
 
 bool PGameBuilder::BuildGame() {
 	string buildCommand = GetBuildCommand();
-	if (buildCommand == "") {
+	if (buildCommand == "") 
+    {
 		return false;
 	}
 
@@ -24,8 +25,10 @@ bool PGameBuilder::BuildGame() {
     HANDLE readPipe = nullptr;
     HANDLE writePipe = nullptr;
 
-    if (!CreatePipe(&readPipe, &writePipe, &securityAttributes, 0))
+    if (!CreatePipe(&readPipe, &writePipe, &securityAttributes, 0)) 
+    {
         return "";
+    }
 
     SetHandleInformation(readPipe, HANDLE_FLAG_INHERIT, 0);
 
@@ -56,8 +59,7 @@ bool PGameBuilder::BuildGame() {
     DWORD bytesRead = 0;
 
     string buildOutput = "";
-    while (ReadFile(readPipe, buffer, sizeof(buffer), &bytesRead, nullptr)
-        && bytesRead > 0)
+    while (ReadFile(readPipe, buffer, sizeof(buffer), &bytesRead, nullptr) && bytesRead > 0)
     {
         buildOutput = "";
         buildOutput.append(buffer, bytesRead);
@@ -72,7 +74,8 @@ bool PGameBuilder::BuildGame() {
 	CloseHandle(processInfo.hProcess);
 	CloseHandle(processInfo.hThread);
 
-	if (buildExitCode != 0) {
+	if (buildExitCode != 0) 
+    {
 		return false;
 	}
 
@@ -88,7 +91,9 @@ string PGameBuilder::GetBuildCommand() {
     HANDLE writePipe = nullptr;
 
     if (!CreatePipe(&readPipe, &writePipe, &securityAttributes, 0))
+    {
         return "";
+    }
 
     SetHandleInformation(readPipe, HANDLE_FLAG_INHERIT, 0);
 
@@ -101,27 +106,15 @@ string PGameBuilder::GetBuildCommand() {
 
     PROCESS_INFORMATION processInfo{};
 
-    string vswherePath =
-        R"(C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe)";
+    string vswherePath = R"(C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe)";
 
-    string commandLine =
-        "\"" + vswherePath + "\""
+    string commandLine = "\"" + vswherePath + "\""
         " -latest -products *"
         " -requires Microsoft.Component.MSBuild"
         R"( -find MSBuild\**\Bin\MSBuild.exe)";
 
-    BOOL success = CreateProcessA(
-        nullptr,
-        commandLine.data(),
-        nullptr,
-        nullptr,
-        TRUE,
-        CREATE_NO_WINDOW,
-        nullptr,
-        nullptr,
-        &startupInfo,
-        &processInfo
-    );
+    BOOL success = CreateProcessA(nullptr, commandLine.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &startupInfo,
+        &processInfo);
 
     CloseHandle(writePipe);
 
@@ -135,8 +128,7 @@ string PGameBuilder::GetBuildCommand() {
     char buffer[4096];
     DWORD bytesRead = 0;
 
-    while (ReadFile(readPipe, buffer, sizeof(buffer), &bytesRead, nullptr)
-        && bytesRead > 0)
+    while (ReadFile(readPipe, buffer, sizeof(buffer), &bytesRead, nullptr) && bytesRead > 0)
     {
         msbuildRoute.append(buffer, bytesRead);
     }
@@ -147,7 +139,8 @@ string PGameBuilder::GetBuildCommand() {
     CloseHandle(processInfo.hProcess);
     CloseHandle(processInfo.hThread);
 
-    while (!msbuildRoute.empty() && (msbuildRoute.back() == '\r' || msbuildRoute.back() == '\n' || msbuildRoute.back() == ' ')) {
+    while (!msbuildRoute.empty() && (msbuildRoute.back() == '\r' || msbuildRoute.back() == '\n' || msbuildRoute.back() == ' ')) 
+    {
         msbuildRoute.pop_back();
     }
 
@@ -157,8 +150,7 @@ string PGameBuilder::GetBuildCommand() {
 #endif
 	string buildPlatform = string(BUILD_PLATFORM);
 	string gamePath = string(SOLUTION_DIR) + "PGame/PGame.vcxproj";
-	string buildCommand = "\"" + msbuildRoute + "\" \"" + gamePath + "\" /p:Configuration=" + buildConfig +
-        " /p:Platform=" + buildPlatform;
+	string buildCommand = "\"" + msbuildRoute + "\" \"" + gamePath + "\" /p:Configuration=" + buildConfig + " /p:Platform=" + buildPlatform;
 
 	return buildCommand;
 }

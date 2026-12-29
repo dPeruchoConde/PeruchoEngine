@@ -24,7 +24,7 @@
     <ClInclude Include="Entities\GameCamera.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-</ItemGroup>
+  </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Entities\RedNPC.cpp">
       <Filter>Source Files</Filter>
@@ -32,5 +32,5 @@
     <ClCompile Include="Entities\GameCamera.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-</ItemGroup>
+  </ItemGroup>
 </Project>

@@ -25,7 +25,8 @@ bool PProjectManager::RebuildGame() {
 	PLoader::GetInstance().UnloadModule();
 
 	//Compilo la dll
-	if (!PGameBuilder::BuildGame()) {
+	if (!PGameBuilder::BuildGame()) 
+	{
 		PLoader::GetInstance().LoadModule("PGame.dll");
 		PSceneManager::GetInstance().LoadScene("temp");
 		PEditor::GetInstance().BuildEnded();
@@ -33,7 +34,8 @@ bool PProjectManager::RebuildGame() {
 	}
 
 	//Recargo la dll y la escena
-	if (!PLoader::GetInstance().LoadModule("PGame.dll")) {
+	if (!PLoader::GetInstance().LoadModule("PGame.dll")) 
+	{
 		PSceneManager::GetInstance().LoadScene("temp");
 		PEditor::GetInstance().BuildEnded();
 		return false;
@@ -54,9 +56,15 @@ string PProjectManager::AddEntity(string entityName) {
 	string cppTemplatePath = string(SOLUTION_DIR) + "PeruchoEditor/Entity.cpp.template";
 	string pGamePath = string(SOLUTION_DIR) + "PGame/PGame.vcxproj";
 
+	if (fs::exists(hDirectoryPath) || fs::exists(cppDirectoryPath))
+	{
+		return "There is alredy an existing entity with that name";
+	}
+
 	std::ifstream hFile(hTemplatePath);
-	if (!hFile) {
-		return "Error al encontrar las plantillas de las entidades";
+	if (!hFile) 
+	{
+		return "Couldn't find the entities templates";
 	}
 	string hFileContent((std::istreambuf_iterator<char>(hFile)), std::istreambuf_iterator<char>());
 	hFile.close();
@@ -69,8 +77,9 @@ string PProjectManager::AddEntity(string entityName) {
 	}
 
 	std::ifstream cppFile(cppTemplatePath);
-	if (!cppFile) {
-		return "Error al encontrar las plantillas de las entidades";
+	if (!cppFile) 
+	{
+		return "Couldn't find the entities templates";
 	}
 	string cppFileContent((std::istreambuf_iterator<char>(cppFile)), std::istreambuf_iterator<char>());
 	cppFile.close();
@@ -85,21 +94,24 @@ string PProjectManager::AddEntity(string entityName) {
 	std::ofstream header(hDirectoryPath);
 	std::ofstream source(cppDirectoryPath);
 
-	if (!header || !source) {
-		return "Error al encontrar ficheros";
+	if (!header || !source) 
+	{
+		return "Couldn't create the files";
 	}
 
 	header << hFileContent;
 	source << cppFileContent;
 
-	if (!header.good() || !source.good()) {
+	if (!header.good() || !source.good()) 
+	{
 		fs::remove(hDirectoryPath);
 		fs::remove(cppDirectoryPath);
-		return "Error en la creación de ficheros";
+		return "Couldn't create the files";
 	}
 
-	if (!AddEntityToProjectFiles(entityName)) {
-		return "Error al registrar la entidad en el proyecto";
+	if (!AddEntityToProjectFiles(entityName)) 
+	{
+		return "Couldn't register the new entities";
 	}
 
 	return "";
@@ -165,7 +177,8 @@ bool PProjectManager::AddProjectFile(const string& projectPath, const string& ta
 	{
 		entityContent += "\t\t<" + tag + " Include=\"" + entity + "\">\n \t\t\t<Filter>" + filter + "</Filter>\n \t\t</" + tag + ">\n";
 	}
-	else {
+	else 
+	{
 		entityContent += "\t\t<" + tag + " Include=\"" + entity + "\" />\n";
 	}
 	projectContent.insert(groupEnd, entityContent);
