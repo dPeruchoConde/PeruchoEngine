@@ -109,7 +109,10 @@ string PProjectManager::AddEntity(string entityName) {
 		return "Couldn't create the files";
 	}
 
-	if (!AddEntityToProjectFiles(entityName)) 
+	string addFilesCommand = "powershell -NoProfile -ExecutionPolicy Bypass -File " + string(SOLUTION_DIR) + "PeruchoEditor/PGameReload.ps1 " +
+		+ "\"" + hDirectoryPath + "\" \"" + cppDirectoryPath + "\"";
+
+	if (system(addFilesCommand.c_str())!= 0 && !AddEntityToProjectFiles(entityName))
 	{
 		return "Couldn't register the new entities";
 	}

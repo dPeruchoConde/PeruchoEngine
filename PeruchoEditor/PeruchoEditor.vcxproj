@@ -182,6 +182,7 @@
   <ItemGroup>
     <None Include="Entity.cpp.template" />
     <None Include="Entity.h.template" />
+    <None Include="PGameReload.ps1" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
