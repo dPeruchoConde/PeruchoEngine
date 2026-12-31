@@ -39,6 +39,9 @@
     <ClCompile Include="PPath.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="PLoader.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="PEngine.h">
@@ -69,6 +72,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="PPath.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="PLoader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

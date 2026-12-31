@@ -9,6 +9,7 @@ PEngine& PEngine::GetInstance()
 }
 
 void PEngine::Start() {
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(WindowWidth, WindowHeight, WindowName.c_str());
 
     SetTargetFPS(60);

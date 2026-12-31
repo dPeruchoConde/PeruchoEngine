@@ -164,7 +164,6 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="PEditor.cpp" />
     <ClCompile Include="PGameBuilder.cpp" />
-    <ClCompile Include="PLoader.cpp" />
     <ClCompile Include="PProjectManager.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -176,7 +175,6 @@
     <ClInclude Include="EditorCamera.h" />
     <ClInclude Include="PEditor.h" />
     <ClInclude Include="PGameBuilder.h" />
-    <ClInclude Include="PLoader.h" />
     <ClInclude Include="PProjectManager.h" />
   </ItemGroup>
   <ItemGroup>

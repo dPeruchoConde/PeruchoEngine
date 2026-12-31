@@ -1,5 +1,7 @@
 #pragma once
-class PLoader
+#include "ExportHeaders.h"
+
+class PENGINE_API PLoader
 {
 public:
 	static PLoader& GetInstance();
